@@ -1,0 +1,16 @@
+# Source audit: directional change and temporary support/resistance — 2026-11-30
+
+## Directional change
+Aloud, Tsang, Olsen, Dupuis (2012), DOI https://doi.org/10.5018/economics-ejournal.ja.2012-36, published 17 September 2012, CC BY 4.0 listed by publisher. Event-based rather than clock-based segmentation; reversal threshold defines significant movement. Earlier literature: Guillaume et al. (1997), DOI https://doi.org/10.1007/s007800050018. Glattfelder, Dupuis, Olsen (2011) empirical FX scaling-law work. The original paper is FX research, not a proof of crypto accuracy. The daily pilot is our causal adaptation, not a reproduction of their FX results.
+
+## Audit jbn/ZigZag
+Source: https://github.com/jbn/ZigZag/blob/75b2dc1f1082120531e03f9271794b4f945692e3/zigzag/core.pyx
+License: https://github.com/jbn/ZigZag/blob/75b2dc1f1082120531e03f9271794b4f945692e3/LICENSE.txt (BSD 3-clause, copyright John Bjorn Nelson 2014; preserve notices if redistributing). Revision author John B Nelson, 2022-08-06. Reviewed default peak_valley_pivots and detailed implementation. It assigns boundary labels even for incompletely realized swings. Initial pivot discovery can depend on future observations; terminal annotation is not equivalent to a confirmed reversal. The code emits pivot positions, not historical availability timestamps. Useful as an offline descriptive comparator, not safe as a live signal source without a confirmation ledger. No third-party code copied. Status CODE_AUDITED for this specific behavior; original binary not run.
+
+## Chung & Bellotti (2021)
+Ken Chung, Anthony Bellotti, Evidence and Behaviour of Support and Resistance Levels in Financial Time Series, 19 Jan 2021 preprint, https://arxiv.org/abs/2101.07410, sections 2.1–2.3 inspected. Rolling min/max of price series form two bands; band half-width based on mean absolute price increment. A contact starts on entry from the appropriate side; same-side exit is bounce, opposite-side exit is penetration. Critical detail: freeze boundaries while contact is unresolved, otherwise updating rolling extrema can suppress measured breaks. Authors report evidence of conditional repeat bounces and age-related decay on their sample. Limitations: only two simultaneous zones, interior levels omitted, no order-book evidence, full-series width can leak future volatility if used live, and independent Bernoulli assumptions do not establish independence of crypto events. License for reuse not verified; no copied code. Status SOURCE_VERIFIED for method only.
+
+## Next controlled comparison
+1. Freeze discovery rules, use prior-only calibration width or trailing width (separate adaptation), freeze each zone at contact, record bounce/penetration/timeout/gap separately. In OHLC, use closes for unambiguous sequencing; intrabar cases are ambiguous without finer data.
+2. Compare rolling extrema zones against B2-D v2.1, matched placebo and same-cutoff alternatives; split by venue, TF, prior contacts, age and volatility. Use nonoverlapping episodes and block-bootstrap uncertainty; no trading authority.
+3. Directional change: actual daily OHLC pilot now executed (09-backtests/DC_RAW_DAILY_PILOT_2026-11-30.md). Extend to 1H/4H, test full B2-A/B2-B pipeline, multi-scale thresholds with prior volatility, and sealed independent labels. No candidate accepted or production changes.
